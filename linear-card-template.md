@@ -2,7 +2,9 @@
 
 A card an autonomous loop can pick up and implement into a PR without a human in the tick. The rule is simple: a well-refined card is a well-formed goal. If a field would make the agent guess, it is not ready.
 
-The card supplies the per-item parts of the goal (Objective, Why, Done when, item scope). The standing `loop-goal.md` supplies the global parts (out-of-scope defaults, the gate, handoff, stop condition). See `templates/loop-goal.md` and `README.md`.
+The card supplies the per-item parts of the goal (`<objective>`, `<why>`, `<done_when>`, item scope). The standing `loop-goal.md` supplies the global parts (out-of-scope defaults, the gate, handoff, stop condition). See `templates/loop-goal.md` and `README.md`. Write the acceptance criteria with [`writing-done-when.md`](writing-done-when.md).
+
+The card itself stays in Markdown, because Linear renders Markdown and hides raw XML tags. The loop driver converts it to tags when it writes `TASK.md` (see [How the loop consumes it](#how-the-loop-consumes-it)).
 
 ## Template (copy into the Linear description)
 
@@ -101,7 +103,18 @@ Add per-user rate limiting to POST /api/upload: 100 requests per hour per user, 
 ## How the loop consumes it
 
 1. The driver finds the next card labeled `ready-for-agent`.
-2. It writes the card body into `TASK.md` (the per-tick Objective, Done when, scope, notes).
+2. It writes the card body into `TASK.md`, wrapping each card section in the matching tag inside a `<task>` tag:
+
+   | Card section | Tag in `TASK.md` |
+   |--------------|------------------|
+   | Objective | `<objective>` |
+   | Context / Why | `<why>` |
+   | Acceptance criteria | `<done_when>` |
+   | Scope | `<scope>` |
+   | Technical notes / pointers | `<technical_notes>` |
+   | Verification | `<evidence>`, inside `<done_when>` |
+   | Dependencies / preconditions | `<preconditions>` |
+   | If blocked | `<if_it_fails>` |
 3. The standing `loop-goal.md` adds the global out-of-scope, the gate, the handoff protocol, and the stop condition.
 4. The agent implements the smallest increment, runs the gate, records progress, and repeats until the acceptance criteria hold and the gate is green.
 5. On green + done, the loop opens the PR and moves the card to In Review. On blocked, it comments and escalates.

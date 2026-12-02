@@ -1,6 +1,6 @@
 # Running a goal loop in Claude Code
 
-The goal (the five sections) is the prose. The loop config (allowed tools, budgets, the gate, handoff, output) lives in flags and hooks. Keep them separate. Claude Code gives you three ways to run the loop; pick by the shape of the work.
+The goal (the five XML-tagged sections in [`templates/loop-goal.md`](templates/loop-goal.md)) is the prompt. The loop config (allowed tools, budgets, the gate, handoff, output) lives in flags and hooks. Keep them separate. Claude Code gives you three ways to run the loop; pick by the shape of the work.
 
 | Way | Next turn starts when | Stops when | Use it for |
 |-----|----------------------|------------|------------|
@@ -10,7 +10,7 @@ The goal (the five sections) is the prose. The loop config (allowed tools, budge
 
 ## 1. `/goal` (model-judged, you are around)
 
-Put the goal in `.claude/loop-goal.md`, launch the session with it appended (append, not replace, so Claude keeps its coding behavior), and set a `/goal` condition with a bound. Enable Auto mode so turns run unattended.
+Put the goal in `.claude/loop-goal.md` (the raw `<goal>...</goal>` block, without the Markdown code fence), launch the session with it appended (append, not replace, so Claude keeps its coding behavior), and set a `/goal` condition with a bound. Enable Auto mode so turns run unattended.
 
 ```bash
 claude --append-system-prompt-file .claude/loop-goal.md
